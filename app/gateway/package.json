@@ -1,0 +1,96 @@
+{
+  "name": "@novasure/api-gateway",
+  "version": "2.3.1",
+  "description": "NovaSure Insurance API Gateway - Modern REST interface for legacy COBOL backend",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/**/*.js",
+    "lint:fix": "eslint src/**/*.js --fix",
+    "docker:build": "docker build -t novasure/api-gateway:latest .",
+    "docker:run": "docker run -p 3000:3000 novasure/api-gateway:latest"
+  },
+  "keywords": [
+    "insurance",
+    "api-gateway",
+    "cobol-integration",
+    "legacy-modernization",
+    "strangler-fig"
+  ],
+  "author": "NovaSure Insurance Development Team",
+  "license": "PROPRIETARY",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.2",
+    "express-rate-limit": "^7.1.5",
+    "winston": "^3.11.0",
+    "winston-daily-rotate-file": "^4.7.1",
+    "axios": "^1.6.2",
+    "helmet": "^7.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express-validator": "^7.0.1",
+    "compression": "^1.7.4",
+    "express-async-errors": "^3.1.1",
+    "uuid": "^9.0.1",
+    "moment": "^2.29.4",
+    "lodash": "^4.17.21",
+    "redis": "^4.6.11",
+    "ioredis": "^5.3.2",
+    "bull": "^4.12.0",
+    "prom-client": "^15.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "jest": "^29.7.0",
+    "supertest": "^6.3.3",
+    "eslint": "^8.55.0",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-plugin-import": "^2.29.0",
+    "@types/jest": "^29.5.11"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "coverageDirectory": "./coverage",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js"
+    ],
+    "testMatch": [
+      "**/__tests__/**/*.js",
+      "**/?(*.)+(spec|test).js"
+    ]
+  },
+  "nodemonConfig": {
+    "watch": [
+      "src"
+    ],
+    "ext": "js,json",
+    "ignore": [
+      "src/**/*.test.js",
+      "node_modules"
+    ],
+    "delay": "2500"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/novasure/api-gateway.git"
+  },
+  "bugs": {
+    "url": "https://jira.novasure.com/projects/GATEWAY",
+    "email": "api-support@novasure.com"
+  },
+  "private": true,
+  "config": {
+    "port": 3000,
+    "cobol_backend_url": "http://mainframe-proxy.novasure.com:8080",
+    "spring_boot_url": "http://claims-service:8081"
+  }
+}
