@@ -323,8 +323,8 @@ Ready for additional pillars, enterprise rollout, and team features.
 
 ## 📞 Project Resources
 
-- **GitHub Repository:** [Link to be added]
-- **Demo Video:** [Link to be added]
+- **GitHub Repository:** https://github.com/taranjeetsingh9/devPilot.git
+- **Demo Video:** https://youtu.be/LPb57IZf7EM?si=qONlTEOF3nkaM3f1
 - **Live Demo:** Available for judges
 - **Documentation:** Complete in repository
 - **Test Results:** All passing ✅
