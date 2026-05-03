@@ -1,0 +1,319 @@
+# NovaSure Insurance Claims Service Configuration
+# Version: 2.3.1
+# Last Updated: 2024-11-15 by Sarah Patel
+# Environment: Development (Override in application-{profile}.yml for SIT/PROD)
+
+server:
+  port: 8081
+  servlet:
+    context-path: /claims-api
+  compression:
+    enabled: true
+  error:
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  application:
+    name: novasure-claims-service
+  
+  # H2 Database for local development
+  datasource:
+    url: jdbc:h2:mem:claimsdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  # JPA Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+  
+  # H2 Console for development
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+  
+  # Jackson JSON configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      indent-output: true
+    deserialization:
+      fail-on-unknown-properties: false
+    default-property-inclusion: non_null
+  
+  # Cache configuration
+  cache:
+    type: simple
+    cache-names:
+      - cobolResponses
+      - policyData
+      - claimStats
+
+# Spring Security
+  security:
+    user:
+      name: admin
+      password: novasure2024
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env,loggers
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+      environment: development
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.novasure: DEBUG
+    com.novasure.claims.service.CobolIntegrationService: TRACE
+    org.springframework.web: INFO
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/claims-service.log
+    max-size: 10MB
+    max-history: 30
+
+# SpringDoc OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+  show-actuator: true
+
+# NovaSure Custom Configuration
+novasure:
+  claims:
+    # Business Rules - Added over years, see JIRA for history
+    auto-approval-threshold: 500.00  # NS-2891: Increased from $250 on 2021-03-15
+    manual-review-threshold: 50000.00  # NS-4521: Added 2023-06-20
+    fraud-check-threshold: 10000.00  # NS-3456: Lowered from $15k after incident INC-20220815
+    
+    # SLA Configuration
+    sla:
+      standard-days: 5  # Standard claim processing SLA
+      urgent-hours: 24  # Urgent claim processing SLA
+      escalation-threshold-hours: 96  # Auto-escalate after 4 days
+      warning-threshold-hours: 72  # Warning notification at 3 days
+    
+    # Batch Processing Windows
+    batch:
+      enabled: true
+      start-hour: 2  # 2 AM EST
+      end-hour: 4    # 4 AM EST
+      timezone: America/New_York
+  
+  # COBOL Mainframe Integration
+  cobol:
+    # Connection settings - Tuned after multiple production incidents
+    host: mainframe.novasure.internal
+    port: 3270
+    connection-timeout: 10000  # 10 seconds - Increased after INC-20241103
+    read-timeout: 30000  # 30 seconds - COBOL is slow, especially CLMPRC01
+    write-timeout: 15000
+    
+    # Circuit Breaker Configuration
+    circuit-breaker:
+      enabled: true
+      failure-rate-threshold: 50  # Open circuit at 50% failure rate
+      wait-duration-in-open-state: 60000  # Wait 60s before half-open
+      permitted-calls-in-half-open: 3
+      sliding-window-size: 10
+      minimum-calls: 5  # Need at least 5 calls before calculating failure rate
+    
+    # Retry Configuration - Exponential backoff
+    retry:
+      max-attempts: 3
+      initial-interval: 1000  # 1 second
+      multiplier: 2.0  # Double each retry
+      max-interval: 10000  # Cap at 10 seconds
+    
+    # Response Caching - Expensive COBOL calls
+    cache:
+      enabled: true
+      ttl-seconds: 300  # 5 minutes for policy lookups
+      max-entries: 1000
+    
+    # Known COBOL Quirks - Documented from painful production issues
+    quirks:
+      # NS-3344: COBOL truncates names at 30 chars, discovered 2022-04-12
+      max-name-length: 30
+      # NS-2891: Packed decimal issues with amounts over $999,999.99
+      max-amount: 999999.99
+      # NS-4521: COBOL expects YYYYMMDD, not ISO-8601
+      date-format: yyyyMMdd
+      # INC-20230615: COBOL batch window - DO NOT CALL during this time
+      batch-window-start: "02:00"
+      batch-window-end: "04:00"
+      # NS-3890: Character encoding issues with special chars
+      strip-special-chars: true
+  
+  # JWT Token Configuration (matches Node.js gateway)
+  jwt:
+    secret: novasure-jwt-secret-key-2024-change-in-production
+    expiration: 86400000  # 24 hours in milliseconds
+    issuer: novasure-gateway
+    audience: novasure-services
+  
+  # Audit Configuration
+  audit:
+    enabled: true
+    retention-days: 2555  # 7 years for regulatory compliance
+    include-ip-address: true
+    include-user-agent: false
+    log-before-after-values: true
+    sensitive-fields:
+      - ssn
+      - taxId
+      - accountNumber
+  
+  # Event Publishing Configuration
+  events:
+    enabled: true
+    async: true
+    # Downstream consumers - 6 systems listen to our events
+    consumers:
+      - name: FraudDetectionService
+        events: [ClaimSubmitted, ClaimApproved]
+        priority: HIGH
+      - name: BillingSystem
+        events: [ClaimApproved, ClaimPaid]
+        priority: HIGH
+      - name: CustomerPortal
+        events: [ClaimSubmitted, ClaimApproved, ClaimRejected, ClaimPaid]
+        priority: MEDIUM
+      - name: PolicyManagementSystem
+        events: [ClaimEscalated, ClaimApproved]
+        priority: MEDIUM
+      - name: ReportingEngine
+        events: [ClaimPaid, ClaimRejected]
+        priority: LOW
+      - name: ComplianceSystem
+        events: [ClaimSubmitted, ClaimApproved, ClaimRejected, ClaimPaid]
+        priority: HIGH
+
+# Resilience4j Configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      cobolService:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 60s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  
+  retry:
+    instances:
+      cobolService:
+        maxAttempts: 3
+        waitDuration: 1s
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - java.net.ConnectException
+          - java.net.SocketTimeoutException
+          - java.io.IOException
+
+---
+# Production Profile Override
+spring:
+  config:
+    activate:
+      on-profile: production
+
+  datasource:
+    url: jdbc:postgresql://prod-db.novasure.internal:5432/claims_prod
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 50
+      minimum-idle: 10
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  h2:
+    console:
+      enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.novasure: INFO
+    com.novasure.claims.service.CobolIntegrationService: DEBUG
+
+novasure:
+  cobol:
+    host: ${COBOL_HOST}
+    port: ${COBOL_PORT}
+
+---
+# SIT Profile Override
+spring:
+  config:
+    activate:
+      on-profile: sit
+
+  datasource:
+    url: jdbc:postgresql://sit-db.novasure.internal:5432/claims_sit
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+logging:
+  level:
+    root: INFO
+    com.novasure: DEBUG
