@@ -1,3 +1,4 @@
+
 # DevPilot Project Architecture
 
 ## Complete NovaSure Insurance Technology Stack
@@ -6,7 +7,6 @@ This document describes the complete technology architecture built for the DevPi
 
 ---
 
-## 🏗️ Architecture Overview
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
