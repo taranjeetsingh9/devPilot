@@ -2,6 +2,8 @@
 
 ## Pillar 4: Doc Auto-Updater - Automatic Documentation Updates
 
+**🤖 Enhanced with watsonx.ai Granite for Enterprise Documentation Standards**
+
 ---
 
 ## 🎯 Purpose
@@ -9,10 +11,49 @@
 When a developer types "update docs", this skill:
 - Analyzes what changed in the current session
 - Identifies which documentation needs updating
+- **Uses watsonx.ai Granite to rewrite docs following IBM/Google/Enterprise standards**
 - Rewrites outdated sections with current information
 - Asks user where to push updates (SharePoint, Confluence, or local)
 
 This eliminates the "documentation is always outdated" problem by making doc updates automatic and effortless.
+
+---
+
+## 🤖 watsonx.ai Integration
+
+This skill now leverages **IBM watsonx.ai Granite model** for intelligent documentation enhancement:
+
+### What watsonx.ai Adds:
+1. **Standards Compliance** - Automatically formats docs to IBM, Google, or custom enterprise standards
+2. **Clarity Enhancement** - Rewrites technical jargon for better readability
+3. **Completeness Check** - Identifies missing sections (examples, error handling, etc.)
+4. **Consistency Enforcement** - Ensures terminology and formatting consistency
+
+### How It Works:
+```python
+from app.watsonx import enhance_docs
+
+# Bob calls watsonx.ai with documentation context
+enhanced = enhance_docs(
+    current_doc=outdated_documentation,
+    code_changes=["Added AMOUNT_EXCEEDS_LIMIT validation"],
+    standard="IBM"  # or "Google", "Microsoft", etc.
+)
+
+# Returns enhanced documentation:
+# - enhanced_doc: Rewritten documentation following standards
+# - changes_made: List of improvements
+# - standard_compliance_score: 0.95 (95% compliant)
+```
+
+### Supported Documentation Standards:
+- **IBM Documentation Standards** - IBM's technical writing guidelines
+- **Google Developer Documentation Style Guide** - Google's style guide
+- **Microsoft Writing Style Guide** - Microsoft's documentation standards
+- **Custom Enterprise Standards** - Your organization's specific guidelines
+
+### Integration Module:
+[`app/watsonx/watsonx_client.py`](../../app/watsonx/watsonx_client.py) - watsonx.ai client for DevPilot
 
 ---
 

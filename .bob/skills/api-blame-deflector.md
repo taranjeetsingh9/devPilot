@@ -2,6 +2,8 @@
 
 ## Pillar 5: API Impact and Blame Deflector - Incident Analysis and Root Cause Determination
 
+**🤖 Enhanced with watsonx.ai Granite for AI-Powered Pattern Analysis**
+
 ---
 
 ## 🎯 Purpose
@@ -9,10 +11,45 @@
 When another team reports "Your API is broken", this skill:
 - Analyzes API health logs at the incident timestamp
 - Checks response times, error rates, and recent changes
+- **Uses watsonx.ai Granite to detect incident patterns and suggest root causes**
 - Determines if the issue is actually in your API or elsewhere
 - Generates a professional Incident Impact Report with evidence
 
 This saves hours of investigation time and deflects false escalations with data-driven evidence.
+
+---
+
+## 🤖 watsonx.ai Integration
+
+This skill now leverages **IBM watsonx.ai Granite model** for advanced incident analysis:
+
+### What watsonx.ai Adds:
+1. **Pattern Detection** - Identifies similar historical incidents
+2. **Root Cause Suggestions** - AI-powered analysis of logs and changes
+3. **Confidence Scoring** - Quantifies certainty of root cause determination
+4. **Evidence Synthesis** - Correlates multiple data points automatically
+
+### How It Works:
+```python
+from app.watsonx import analyze_incident
+
+# Bob calls watsonx.ai with incident context
+analysis = analyze_incident(
+    incident_report=incident_text,
+    api_logs=health_logs,
+    recent_changes=code_changes
+)
+
+# Returns AI-powered insights:
+# - root_cause: "Network connectivity issue in Billing System"
+# - patterns: ["Similar incident on 2026-04-15", "Billing System timeout pattern"]
+# - evidence: Detailed analysis
+# - recommendations: Actionable next steps
+# - confidence_score: 0.95 (95% confidence)
+```
+
+### Integration Module:
+[`app/watsonx/watsonx_client.py`](../../app/watsonx/watsonx_client.py) - watsonx.ai client for DevPilot
 
 ---
 
