@@ -86,6 +86,7 @@ Another team blames your API → Bob checks health logs, response times, error r
 
 ---
 
+
 ## 🏗️ Architecture
 
 ```
@@ -448,5 +449,9 @@ For questions about this hackathon project, please refer to the session reports 
 *DevPilot — Because developers should spend their time solving problems, not finding them.*
 
 ---
+
+## ⚠️ Note on Bob Session History
+
+Some early-stage IBM Bob sessions (project initialization phase) could not be exported due to session history loss. A reconstructed summary is provided in `/bob_sessions/reconstructed`.
 
 ## Built with ❤️ and IBM Bob
