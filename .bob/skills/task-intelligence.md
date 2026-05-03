@@ -7,6 +7,7 @@
 ## 🎯 Purpose
 
 When a developer pastes a ticket, this skill analyzes the NovaSure codebase to generate a personalized Task Execution Plan that tells them:
+
 - Which specific files to modify
 - What relevant code already exists
 - The blast radius of their changes
@@ -21,6 +22,7 @@ This eliminates the "where do I start?" paralysis that new developers face in la
 ### Step 1: Extract Key Information
 
 Parse the ticket for:
+
 - **Feature/Bug Description** - What needs to be done?
 - **Affected Domain** - Claims, Policies, Payments, etc.
 - **Type of Change** - New feature, bug fix, validation, API change, etc.
@@ -83,6 +85,7 @@ Use these strategies to find relevant existing code:
 ### Step 4: Analyze Blast Radius
 
 **Critical:** NovaSure APIs are consumed by 6+ downstream applications:
+
 - Billing System
 - Customer Portal
 - Agent Dashboard
@@ -93,16 +96,19 @@ Use these strategies to find relevant existing code:
 **Blast Radius Assessment:**
 
 🔴 **HIGH RISK** - Changes to:
+
 - [`CLMAPI.cbl`](../../app/api/CLMAPI.cbl) - API contract changes affect all 6+ consumers
 - [`CLMCPY.cpy`](../../app/models/CLMCPY.cpy) - Data structure changes break integrations
 - [`claimRoutes.js`](../../app/gateway/src/routes/claimRoutes.js) - REST API endpoint changes
 
 🟡 **MEDIUM RISK** - Changes to:
+
 - [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl) - Business logic changes (if they affect API responses)
 - [`ClaimController.java`](../../app/claims-service/src/main/java/com/novasure/claims/controller/ClaimController.java) - Controller logic changes
 - [`CLMVAL02.cbl`](../../app/services/CLMVAL02.cbl) - Validation logic (if it changes error responses)
 
 🟢 **LOW RISK** - Changes to:
+
 - [`CLMUTL.cbl`](../../app/utils/CLMUTL.cbl) - Internal utility functions
 - JCL jobs (if they don't affect API availability)
 - Internal logging or audit trails
@@ -314,11 +320,13 @@ Business Rule:
            MOVE 'Y' TO WS-VALIDATION-PASSED
        END-IF.
    ```
-   - Rationale: Follows existing validation pattern in CLMVAL02.cbl
 
-2. **Update Claim Processing Logic in CLMPRC01.cbl**
+- Rationale: Follows existing validation pattern in CLMVAL02.cbl
+
+1. **Update Claim Processing Logic in CLMPRC01.cbl**
    - Modify [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl:168)
    - Add validation call after basic validation:
+
    ```cobol
    PERFORM VALIDATE-CLAIM-BASIC
    IF WS-VALIDATION-PASSED = 'Y'
@@ -332,19 +340,23 @@ Business Rule:
        GO TO PROCESS-CLAIM-EXIT
    END-IF
    ```
+
    - Rationale: Validates amount before processing, prevents invalid claims
 
-3. **Add Error Code to Copybook**
+2. **Add Error Code to Copybook**
    - Modify [`CLMCPY.cpy`](../../app/models/CLMCPY.cpy:34)
    - Add new field to error structure:
+
    ```cobol
    05 WS-VALIDATION-ERROR-CODE    PIC X(30).
    ```
+
    - Rationale: Standardizes error code across all modules
 
-4. **Update Java Controller Error Handling**
+3. **Update Java Controller Error Handling**
    - Modify [`ClaimController.java`](../../app/claims-service/src/main/java/com/novasure/claims/controller/ClaimController.java:95)
    - Add new error code handling:
+
    ```java
    if ("AMOUNT_EXCEEDS_LIMIT".equals(errorCode)) {
        throw new ClaimValidationException(
@@ -353,11 +365,13 @@ Business Rule:
        );
    }
    ```
+
    - Rationale: Properly handles new validation error in REST API
 
-5. **Update Gateway Routes**
+4. **Update Gateway Routes**
    - Modify [`claimRoutes.js`](../../app/gateway/src/routes/claimRoutes.js:78)
    - Add error response mapping:
+
    ```javascript
    if (response.errorCode === 'AMOUNT_EXCEEDS_LIMIT') {
        return res.status(400).json({
@@ -367,11 +381,13 @@ Business Rule:
        });
    }
    ```
+
    - Rationale: Consistent error response format for API consumers
 
-6. **Add Audit Logging**
+5. **Add Audit Logging**
    - Modify [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl:245)
    - Add to `LOG-VALIDATION-FAILURE` procedure:
+
    ```cobol
    STRING 'VALIDATION_FAILURE|'
           'ERROR_CODE=' WS-VALIDATION-ERROR-CODE '|'
@@ -382,26 +398,27 @@ Business Rule:
           INTO AUDIT-LOG-ENTRY
    PERFORM WRITE-AUDIT-LOG
    ```
+
    - Rationale: Compliance requirement for audit trail
 
 ### ⚠️ Important Considerations
 
-- **Legacy Constraints:** 
+- **Legacy Constraints:**
   - COBOL numeric fields have precision limits (PIC 9(9)V99)
   - Ensure amount comparisons handle decimals correctly
   - Use COMPUTE for arithmetic to avoid truncation
 
-- **Performance:** 
+- **Performance:**
   - Validation adds ~50ms per claim (acceptable)
   - Policy limit lookup already cached in memory
   - No additional database calls required
 
-- **Error Handling:** 
+- **Error Handling:**
   - Must handle case where policy limit is not set (default to allow)
   - Must handle numeric overflow scenarios
   - Clear error messages for end users
 
-- **Logging:** 
+- **Logging:**
   - Log all validation failures for audit
   - Include claim ID, amount, policy limit in log
   - Ensure PII is not exposed in logs
@@ -418,24 +435,28 @@ Business Rule:
 ### 🧪 Testing Strategy
 
 **Unit Tests:**
+
 - Test validation with amount < limit (should pass)
 - Test validation with amount > limit (should fail with correct error)
 - Test validation with amount = limit (should pass)
 - Test with missing policy limit (should handle gracefully)
 
 **Integration Tests:**
+
 - Submit claim via [`claimRoutes.js`](../../app/gateway/src/routes/claimRoutes.js) with excessive amount
 - Verify error response format matches API contract
 - Verify audit log entry is created
 - Test with real policy data from database
 
 **Regression Tests:**
+
 - Verify existing valid claims still process correctly
 - Verify other validation rules still work
 - Verify API consumers receive expected responses
 - Test batch job [`CLMBATCH.jcl`](../../app/jcl/CLMBATCH.jcl) still runs
 
 **Consumer Impact Tests:**
+
 - Test Billing System handles new error code
 - Test Customer Portal displays error message
 - Test Agent Dashboard shows rejection reason
@@ -454,21 +475,25 @@ Business Rule:
 ### 🚀 Deployment Notes
 
 **Dev Environment:**
+
 - Deploy COBOL changes first
 - Deploy Java service second
 - Deploy gateway last
 - Test end-to-end before SIT promotion
 
 **SIT Promotion:**
+
 - Requires Change Advisory Board approval
 - Schedule deployment during low-traffic window
 - Have rollback plan ready
 - Monitor error rates for 24 hours post-deployment
 
 **Rollback Plan:**
+
 - Revert [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl) to remove validation call
 - Revert [`ClaimController.java`](../../app/claims-service/src/main/java/com/novasure/claims/controller/ClaimController.java) error handling
 - No data migration needed (validation only)
+
 ```
 
 ---

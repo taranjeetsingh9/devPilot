@@ -7,6 +7,7 @@
 ## 🎯 Purpose
 
 When a developer signals completion ("compliance check"), this skill runs a comprehensive compliance scan to ensure all NovaSure requirements are met before SIT promotion. It provides:
+
 - Green/Yellow/Red status for each compliance requirement
 - Specific remediation guidance for failed checks
 - Pre-SIT promotion checklist
@@ -21,35 +22,43 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 ### Category 1: Code Quality ✅
 
 #### CQ-1: Code Follows NovaSure COBOL Standards
+
 **Status:** 🟢 Green | 🟡 Yellow | 🔴 Red
 
 **Check:** Scan for GO TO, ALTER, STOP RUN violations
 **Files:** [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl), [`CLMVAL02.cbl`](../../app/services/CLMVAL02.cbl), [`CLMAPI.cbl`](../../app/api/CLMAPI.cbl)
 **Criteria:**
+
 - 🟢 No violations
 - 🟡 1-3 minor violations
 - 🔴 4+ violations or critical issues
 
 #### CQ-2: No Hardcoded Values
+
 **Check:** Search for hardcoded strings/numbers
 **Files:** [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl), [`ClaimController.java`](../../app/claims-service/src/main/java/com/novasure/claims/controller/ClaimController.java), [`claimRoutes.js`](../../app/gateway/src/routes/claimRoutes.js)
 **Criteria:**
+
 - 🟢 All constants in copybooks/config
 - 🟡 1-2 hardcoded values
 - 🔴 3+ hardcoded values
 
 #### CQ-3: Error Handling Implemented
+
 **Check:** Count try-catch blocks and ON ERROR clauses
 **Files:** [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl), [`ClaimController.java`](../../app/claims-service/src/main/java/com/novasure/claims/controller/ClaimController.java), [`claimRoutes.js`](../../app/gateway/src/routes/claimRoutes.js)
 **Criteria:**
+
 - 🟢 All critical operations protected
 - 🟡 1-2 operations missing handlers
 - 🔴 3+ operations unprotected
 
 #### CQ-4: Logging Statements Added
+
 **Check:** Count audit log calls
 **Files:** [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl), [`ClaimController.java`](../../app/claims-service/src/main/java/com/novasure/claims/controller/ClaimController.java), [`AuditService.java`](../../app/claims-service/src/main/java/com/novasure/claims/audit/AuditService.java)
 **Criteria:**
+
 - 🟢 All critical operations logged
 - 🟡 1-2 operations missing logs
 - 🔴 3+ operations missing logs
@@ -59,33 +68,41 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 ### Category 2: Documentation 📝
 
 #### DOC-1: Technical Documentation Updated
+
 **Check:** Verify docs updated in last 7 days, no TODOs
 **Files:** [`docs/README_OLD.md`](../../docs/README_OLD.md), `docs/architecture.md`, `docs/validation-rules.md`
 **Criteria:**
+
 - 🟢 All docs current, no TODOs
 - 🟡 Docs updated but 1-2 TODOs
 - 🔴 Docs outdated or many TODOs
 
 #### DOC-2: API Documentation Current
+
 **Check:** Verify all endpoints and error codes documented
 **Files:** `docs/api-documentation.md`
 **Criteria:**
+
 - 🟢 All endpoints/errors documented
 - 🟡 1-2 items missing
 - 🔴 3+ items undocumented
 
 #### DOC-3: Change Log Entry Created
+
 **Check:** Verify CHANGELOG.md has entry with ticket ID
 **Files:** `CHANGELOG.md`
 **Criteria:**
+
 - 🟢 Entry exists with all details
 - 🟡 Entry exists but incomplete
 - 🔴 No entry
 
 #### DOC-4: Deployment Guide Updated
+
 **Check:** Verify deployment guide references JCL jobs
 **Files:** `docs/deployment-guide.md`
 **Criteria:**
+
 - 🟢 Complete guide with rollback
 - 🟡 Guide exists but incomplete
 - 🔴 No guide or missing critical steps
@@ -95,31 +112,39 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 ### Category 3: Testing 🧪
 
 #### TEST-1: Unit Tests Written and Passing
+
 **Check:** Run test suites, check coverage
 **Files:** [`tests/`](../../tests/) directory
 **Criteria:**
+
 - 🟢 All passing, coverage ≥80%
 - 🟡 All passing, coverage 60-79%
 - 🔴 Tests failing or coverage <60%
 
 #### TEST-2: Integration Tests Executed
+
 **Check:** Run integration test suite
 **Criteria:**
+
 - 🟢 All passing, end-to-end tested
 - 🟡 All passing but gaps
 - 🔴 Tests failing
 
 #### TEST-3: Regression Tests Passed
+
 **Check:** Verify existing tests still pass
 **Criteria:**
+
 - 🟢 All existing tests passing
 - 🟡 1-2 tests need updating
 - 🔴 3+ tests failing
 
 #### TEST-4: Test Evidence Documented
+
 **Check:** Verify test results saved
 **Files:** `test-results/` directory
 **Criteria:**
+
 - 🟢 All evidence saved and committed
 - 🟡 Evidence saved but incomplete
 - 🔴 No evidence
@@ -129,13 +154,16 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 ### Category 4: Change Management 📋
 
 #### CM-1: SNOW Change Request Created
+
 **Check:** Verify CR number in commits
 **Criteria:**
+
 - 🟢 CR created, approved, in commits
 - 🟡 CR created but not approved
 - 🔴 No CR created
 
 **SNOW CR Required When:**
+
 - ✅ API contract changes
 - ✅ Database schema changes
 - ✅ JCL job changes
@@ -145,23 +173,29 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 - ❌ Test-only changes
 
 #### CM-2: Change Advisory Board Approval
+
 **Check:** Verify CAB approval status
 **Criteria:**
+
 - 🟢 CAB approved, window scheduled
 - 🟡 CAB review scheduled
 - 🔴 No CAB approval
 
 #### CM-3: Rollback Plan Documented
+
 **Check:** Verify rollback plan exists
 **Files:** `docs/rollback-plan.md`
 **Criteria:**
+
 - 🟢 Detailed plan, tested
 - 🟡 Plan exists but not tested
 - 🔴 No plan
 
 #### CM-4: Deployment Window Scheduled
+
 **Check:** Verify deployment window in CR
 **Criteria:**
+
 - 🟢 Window scheduled, stakeholders notified
 - 🟡 Window scheduled but business hours
 - 🔴 No window scheduled
@@ -171,31 +205,39 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 ### Category 5: Security & Compliance 🔒
 
 #### SEC-1: Security Scan Completed
+
 **Check:** Run dependency scans
 **Criteria:**
+
 - 🟢 No critical/high vulnerabilities
 - 🟡 1-2 medium with mitigation
 - 🔴 Critical/high vulnerabilities
 
 #### SEC-2: No Sensitive Data Exposed
+
 **Check:** Search for passwords, SSN, credit cards
 **Files:** [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl), [`ClaimController.java`](../../app/claims-service/src/main/java/com/novasure/claims/controller/ClaimController.java), [`AuditService.java`](../../app/claims-service/src/main/java/com/novasure/claims/audit/AuditService.java)
 **Criteria:**
+
 - 🟢 No sensitive data exposed
 - 🟡 Sensitive data masked
 - 🔴 Sensitive data in plain text
 
 #### SEC-3: Audit Trail Implemented
+
 **Check:** Verify audit logging
 **Files:** [`CLMPRC01.cbl`](../../app/services/CLMPRC01.cbl), [`AuditService.java`](../../app/claims-service/src/main/java/com/novasure/claims/audit/AuditService.java)
 **Criteria:**
+
 - 🟢 All operations logged properly
 - 🟡 Most operations logged
 - 🔴 No audit logging
 
 #### SEC-4: Compliance Review Passed
+
 **Check:** Verify compliance team approval
 **Criteria:**
+
 - 🟢 Reviewed and approved
 - 🟡 Review in progress
 - 🔴 Not requested or failed
@@ -205,32 +247,40 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 ### Category 6: Deployment Artifacts 🚀
 
 #### DEP-1: JCL Jobs Updated
+
 **Check:** Verify JCL jobs reference correct libraries
 **Files:** [`RUNCLAIM.jcl`](../../app/jcl/RUNCLAIM.jcl), [`CLMBATCH.jcl`](../../app/jcl/CLMBATCH.jcl)
 **Criteria:**
+
 - 🟢 Jobs updated and tested
 - 🟡 Jobs updated but not tested
 - 🔴 Jobs not updated
 
 #### DEP-2: Deployment Scripts Ready
+
 **Check:** Verify deployment scripts exist
 **Files:** `scripts/deploy-sit.sh`
 **Criteria:**
+
 - 🟢 Scripts exist, tested, documented
 - 🟡 Scripts exist but not tested
 - 🔴 No scripts
 
 #### DEP-3: Configuration Files Prepared
+
 **Check:** Verify SIT config files
 **Files:** [`application.yml`](../../app/claims-service/src/main/resources/application.yml), `application-sit.yml`
 **Criteria:**
+
 - 🟢 All configs prepared for SIT
 - 🟡 Configs exist but need verification
 - 🔴 Configs missing or have DEV values
 
 #### DEP-4: Backup Plan Documented
+
 **Check:** Verify backup plan exists
 **Criteria:**
+
 - 🟢 Plan documented and tested
 - 🟡 Plan documented but not tested
 - 🔴 No backup plan
@@ -436,6 +486,7 @@ This prevents SIT gate rejections and ensures enterprise compliance standards ar
 ## 🔧 Activation
 
 This skill activates when:
+
 - Developer types "compliance check"
 - Developer asks "am I ready for SIT?"
 - Developer requests pre-promotion verification
@@ -446,6 +497,7 @@ This skill activates when:
 ## 📊 Success Metrics
 
 A good Compliance Report should:
+
 - ✅ Check all 24 compliance items
 - ✅ Provide clear Green/Yellow/Red status
 - ✅ Include specific file references with line numbers
